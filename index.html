@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblio Red | Sistema Integrado de Bibliotecas Municipales</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR: USUARIO + ACCESIBILIDAD + MENÚ HAMBURGUESA -->
+  <header class="site-header">
+    <div class="top-user-bar">
+      <div class="brand-area">
+        <button id="hamburger-btn" class="hamburger-btn" aria-label="Abrir menú de navegación" aria-expanded="false">
+          ☰
+        </button>
+        <span class="brand-logo">📚 Biblio Red</span>
+      </div>
+
+      <!-- Control HCI de tamaño de fuente -->
+      <div class="accessibility-controls" role="group" aria-label="Tamaño de texto">
+        <span>Texto:</span>
+        <button type="button" id="font-decrease" aria-label="Reducir texto">A-</button>
+        <button type="button" id="font-reset" aria-label="Texto normal">A</button>
+        <button type="button" id="font-increase" aria-label="Aumentar texto">A+</button>
+      </div>
+
+      <!-- Módulo de Cuenta de Usuario (Dispositivos compartidos) -->
+      <div class="user-account-bar">
+        <span id="current-user-label">Invitado (Sin sesión)</span>
+        <button type="button" id="btn-open-auth" class="btn-accent">Cambiar / Iniciar Cuenta</button>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN PRINCIPAL EN EL ORDEN SOLICITADO -->
+    <nav id="main-nav" class="main-nav" aria-label="Navegación principal">
+      <ul>
+        <li><a href="#inicio" class="nav-link active">Inicio</a></li>
+        <li><a href="#sedes" class="nav-link">Sede</a></li>
+        <li><a href="#catalogo" class="nav-link">Catálogo</a></li>
+        <li><a href="#deteccion-ia" class="nav-link">Detección IA</a></li>
+        <li><a href="#buscar" class="nav-link">Buscar</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <!-- MODAL DE INICIO / CAMBIO DE CUENTA (Seguridad en equipos compartidos) -->
+  <dialog id="auth-modal" class="modal-box">
+    <form id="auth-form">
+      <h3>Gestión de Cuenta Personal</h3>
+      <p class="helper-text">Ideal para dispositivos compartidos. Tus lecturas y reservas se guardan bajo tu perfil.</p>
+      <label for="username-input">Nombre de usuario o Carné:</label>
+      <input type="text" id="username-input" placeholder="Ej. María Gómez - 4021" required />
+      <div class="modal-actions">
+        <button type="submit" class="btn-accent">Ingresar</button>
+        <button type="button" id="btn-logout" class="btn-secondary">Cerrar Sesión</button>
+        <button type="button" id="btn-close-auth" class="btn-secondary">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <main class="container">
+
+    <!-- 1. INICIO + CONTINUAR LECTURA (Guardado automático y manual) -->
+    <section id="inicio" class="card-section">
+      <h1>Bienvenido a Biblio Red</h1>
+      <p>Consulta disponibilidad real en tiempo real, evita traslados innecesarios y gestiona tus espacios de lectura.</p>
+
+      <div class="reading-tracker-box">
+        <div class="tracker-header">
+          <h2>📖 Continuar tu lectura digital</h2>
+          <span id="save-status" class="status-badge">Sincronizado</span>
+        </div>
+        <div id="active-reading-info">
+          <p><strong>Libro activo:</strong> <span id="reading-title">Cien años de soledad (Edición Digital)</span></p>
+          <label for="reading-page">Página / Progreso actual:</label>
+          <div class="progress-controls">
+            <input type="number" id="reading-page" min="1" max="496" value="42" />
+            <span>de 496 págs.</span>
+            <button type="button" id="btn-manual-save" class="btn-accent">Guardar Progreso Manual</button>
+          </div>
+          <small>El sistema también guarda automáticamente cada vez que modificas tu página.</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. SEDES Y RESERVA DE ESPACIOS GRUPALES -->
+    <section id="sedes" class="card-section">
+      <h2>🏛️ Sedes y Disponibilidad de Salas Grupales</h2>
+      <p>Verifica aforo en tiempo real y el tiempo máximo permitido por turno antes de desplazarte.</p>
+
+      <div class="sede-selector-bar">
+        <label for="sede-select">Selecciona una sede municipal:</label>
+        <select id="sede-select">
+          <option value="central">Sede Central - Centro Histórico</option>
+          <option value="norte">Sede Norte - Parque Los Olivos</option>
+          <option value="sur">Sede Sur - Centro Cultural</option>
+        </select>
+      </div>
+
+      <!-- Datos críticos destacados (responden bien al aumento de texto) -->
+      <div id="sede-details" class="sede-info-grid"></div>
+
+      <!-- Formulario de Reserva de Sala de Lectura -->
+      <form id="space-booking-form" class="sub-card">
+        <h3>Reservar Espacio de Lectura Presencial</h3>
+        <div class="form-grid">
+          <div>
+            <label for="space-room">Sala / Mesa:</label>
+            <select id="space-room" required></select>
+          </div>
+          <div>
+            <label for="space-group-size">Cantidad de personas (Grupo):</label>
+            <input type="number" id="space-group-size" min="1" max="8" value="3" required />
+          </div>
+          <div>
+            <label for="space-date">Fecha:</label>
+            <input type="date" id="space-date" required />
+          </div>
+          <div>
+            <label for="space-duration">Tiempo de permanencia:</label>
+            <select id="space-duration">
+              <option value="1 hora">1 hora</option>
+              <option value="2 horas">2 horas (Máximo estándar)</option>
+              <option value="3 horas">3 horas (Extendido grupo estudio)</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-accent">Confirmar Reserva de Espacio</button>
+      </form>
+    </section>
+
+    <!-- 3. CATÁLOGO CON ETIQUETAS DE GÉNERO -->
+    <section id="catalogo" class="card-section">
+      <h2>📚 Catálogo con Etiquetas de Género</h2>
+      <div class="genre-filters" role="group" aria-label="Filtrar por género">
+        <button type="button" class="genre-btn active" data-genre="todos">Todos</button>
+        <button type="button" class="genre-btn" data-genre="Romance">Romance</button>
+        <button type="button" class="genre-btn" data-genre="Terror">Terror</button>
+        <button type="button" class="genre-btn" data-genre="Ciencia Ficción">Ciencia Ficción</button>
+        <button type="button" class="genre-btn" data-genre="Historia">Historia</button>
+      </div>
+      <div id="catalog-grid" class="catalog-grid"></div>
+    </section>
+
+    <!-- 4. DETECCIÓN IA POR CÁMARA O GALERÍA -->
+    <section id="deteccion-ia" class="card-section">
+      <h2>📷 Escáner IA de Libros</h2>
+      <p>Sube una foto desde tu galería o usa tu cámara para identificar portada, sinopsis y disponibilidad por sede.</p>
+
+      <div class="ai-upload-area">
+        <label class="file-btn">
+          📁 Subir desde Galería
+          <input type="file" id="ai-gallery-input" accept="image/*" hidden />
+        </label>
+        <label class="file-btn">
+          📸 Tomar Fotografía (Cámara)
+          <input type="file" id="ai-camera-input" accept="image/*" capture="environment" hidden />
+        </label>
+      </div>
+
+      <div id="ai-preview-container" class="ai-result-box hidden">
+        <img id="ai-preview-img" src="" alt="Vista previa del libro escaneado" />
+        <div id="ai-analysis-output"></div>
+      </div>
+    </section>
+
+    <!-- 5. BUSCADOR RÁPIDO -->
+    <section id="buscar" class="card-section">
+      <h2>🔍 Búsqueda Directa en la Red</h2>
+      <input type="search" id="search-input" placeholder="Buscar por título, autor o género (ej. Terror, García Márquez)..." />
+      <div id="search-results" class="catalog-grid"></div>
+    </section>
+
+    <!-- SECCIÓN INFERIOR: RESERVAS Y CONSULTAS -->
+    <section id="reservas-consultas" class="bottom-dual-section">
+      <!-- Mis Reservas (Libros + Salas) -->
+      <div class="card-section">
+        <h2>📋 Mis Reservas Activas</h2>
+        <p class="helper-text">Detalle completo de préstamos de libros (sede, fecha de reserva y entrega) y salas.</p>
+        <div id="user-reservations-list"></div>
+      </div>
+
+      <!-- Consultas Directas -->
+      <div class="card-section">
+        <h2>💬 Consultas a Bibliotecarios</h2>
+        <p class="helper-text">¿Dudas sobre condiciones de préstamo? Evita llamadas sin respuesta.</p>
+        <form id="inquiry-form">
+          <label for="inquiry-sede">Sede destino:</label>
+          <select id="inquiry-sede">
+            <option value="Sede Central">Sede Central</option>
+            <option value="Sede Norte">Sede Norte</option>
+            <option value="Sede Sur">Sede Sur</option>
+          </select>
+          <label for="inquiry-text">Tu consulta:</label>
+          <textarea id="inquiry-text" rows="3" placeholder="Ej. ¿El ejemplar de Pedro Páramo permite préstamo a domicilio?" required></textarea>
+          <button type="submit" class="btn-accent">Enviar Consulta</button>
+        </form>
+        <div id="inquiry-feedback" class="feedback-msg"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PIE DE PÁGINA -->
+  <footer class="site-footer">
+    <div class="footer-content">
+      <div>
+        <strong>Biblio Red Municipal</strong>
+        <p>Acceso equitativo al conocimiento y espacios comunitarios.</p>
+      </div>
+      <div>
+        <p>Horario General: Lun - Sáb | 08:00 a 20:00 hrs</p>
+        <p>Accesibilidad WCAG AA · Datos sincronizados por sede</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
